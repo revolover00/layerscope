@@ -46,6 +46,9 @@
     "src/cli",
     "src/core",
     "assets/vendor/fzstd",
-    "NOTICE"
+    "NOTICE",
+    "!src/core/compare.js",
+    "!src/core/exporter.js",
+    "!src/core/insights.js"
   ]
 }
