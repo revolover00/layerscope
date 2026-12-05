@@ -35,7 +35,7 @@ jobs:
         run: docker build -t layerscope-samples/add-delete samples/add-delete
 
       - name: Analyze and gate
-        uses: revolover00/layerscope@main   # or revolover00/layerscope@v0.2.0, or ./ in this repo
+        uses: revolover00/layerscope@main   # no release tag contains the action yet; use a commit SHA for pinning, or ./ in this repo
         with:
           image: layerscope-samples/add-delete
           min-efficiency: '0.9'             # fail the job below 90% efficiency
