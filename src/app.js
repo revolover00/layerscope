@@ -5,6 +5,7 @@ import { formatBytes, formatPercent, formatCount, formatPercentBig } from './cor
 import { buildSuggestions } from './core/insights.js';
 import { compareAnalyses } from './core/compare.js';
 import { buildExport, exportToJSON, exportToCSV, exportFilename } from './core/exporter.js';
+import { shortcutAction } from './shortcuts.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -743,6 +744,17 @@ $('#sample-btn').addEventListener('click', async () => {
 });
 
 $('#analyze-another').addEventListener('click', () => showView('landing'));
+
+// Keyboard shortcuts (see src/shortcuts.js). Only active on the landing and analysis views.
+document.addEventListener('keydown', (e) => {
+  const view = !$('#landing').hidden ? 'landing' : !$('#analysis').hidden ? 'analysis' : null;
+  const action = shortcutAction({ key: e.key, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey, target: e.target, view });
+  if (!action) return;
+  e.preventDefault();
+  if (action === 'open') $('#file-input').click();
+  else if (action === 'sample') $('#sample-btn').click();
+  else if (action === 'back') showView('landing');
+});
 
 $('#export-json').addEventListener('click', () => exportAnalysis('json'));
 $('#export-csv').addEventListener('click', () => exportAnalysis('csv'));
