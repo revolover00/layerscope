@@ -435,7 +435,6 @@ $('#file-input').addEventListener('change', () => {
 
 const dropzone = $('#dropzone');
 dropzone.addEventListener('click', () => $('#file-input').click());
-dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file-input').click(); } });
 for (const evt of ['dragenter', 'dragover']) {
   dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
 }
