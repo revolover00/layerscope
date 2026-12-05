@@ -8,6 +8,9 @@ All notable changes to layerscope are documented here. The format follows
 
 ### Added
 
+- Keyboard shortcuts in the browser UI: `O` open a file and `S` try the sample
+  on the landing view, `Esc` back from the results. Ignored while typing in a
+  form control and with Ctrl/Meta/Alt held (`src/shortcuts.js`, unit-tested).
 - CLI `layerscope analyze <image.tar|-> [--json] [--fail-under-efficiency N]
   [--fail-over-wasted BYTES] [--max-layer-bytes N] [--platform OS/ARCH[/VARIANT]]`
   (Node >=20; no runtime dependencies beyond the vendored fzstd decoder).
