@@ -6,7 +6,7 @@ Numbers below are real output from this repository, not aspirations.
 
 ```
 $ npm test          # node --test
-# tests 97   # pass 95   # fail 0   # skipped 2
+# tests 137   # pass 135   # fail 0   # skipped 2
 ```
 
 The 2 skips are the two dive-repo disk fixtures (`test-docker-image`,
