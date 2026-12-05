@@ -604,6 +604,13 @@ code {
   .hero-term-body { font-size: 11px; }
 }
 
+/* Narrow screens: let the analysis tabs wrap instead of hiding the last ones
+   behind a horizontal scroll with no visible scrollbar. */
+@media (max-width: 640px) {
+  .tabs { flex-wrap: wrap; overflow: visible; row-gap: 0; }
+  .tab { padding: 10px 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }
