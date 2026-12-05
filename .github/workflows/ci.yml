@@ -3,6 +3,34 @@ name: CI
 on: [push, pull_request]
 
 jobs:
+  # Extra Node version for the unit suite. Kept as a separate job so the
+  # required check name "unit tests + verification against dive's goldens"
+  # (Node 22, golden verification) does not change.
+  # Node 20 is not included yet: 18 zstd-fixture tests need native zlib zstd
+  # (node >= 22.15). See the PR description.
+  unit-node-matrix:
+    name: unit tests on Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [24]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Smoke test the UI (jsdom)
+        run: npm run smoke
+
   unit:
     name: unit tests + verification against dive's goldens
     runs-on: ubuntu-latest
