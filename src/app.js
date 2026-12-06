@@ -756,6 +756,8 @@ function applyLang(lang) {
     const v = dict[el.dataset.i18n];
     if (v !== undefined) el.innerHTML = v;
   }
+  const ctxCol = $('#top-col-context');
+  if (ctxCol) ctxCol.textContent = dict[state.topScope === 'layers' ? 'th.layer' : 'th.type'];
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.dataset.lang = lang;
