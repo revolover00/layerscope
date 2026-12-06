@@ -38,7 +38,8 @@
       <span class="brand-word">layerscope</span>
     </a>
     <nav class="topnav">
-      <a href="#how">How it works</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <button id="lang-toggle" class="lang-toggle" type="button" data-i18n="lang.toggle">العربية</button>
       <a class="gh-link" href="https://github.com/revolover00/layerscope" rel="noopener" target="_blank">
         <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
         GitHub
@@ -51,9 +52,9 @@
 <!-- ============ dropzone / landing view ============ -->
 <section id="landing" class="landing">
   <div class="container hero">
-    <p class="eyebrow"><span class="eyebrow-dot"></span>Browser-only · no uploads · no backend</p>
-    <h1>See inside your<br>Docker image.</h1>
-    <p class="lede">Drop a <code>docker save</code> tarball and get per-layer file diffs, wasted-space analysis, an efficiency score and the largest files — computed locally, in seconds, on your machine. Your image never leaves the browser.</p>
+    <p class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="hero.eyebrow">Browser-only · no uploads · no backend</span></p>
+    <h1 data-i18n="hero.h1">See inside your<br>Docker image.</h1>
+    <p class="lede" data-i18n="hero.lede">Drop a <code>docker save</code> tarball and get per-layer file diffs, wasted-space analysis, an efficiency score and the largest files — computed locally, in seconds, on your machine. Your image never leaves the browser.</p>
 
     <div class="hero-term" aria-hidden="false">
       <div class="hero-term-bar" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -72,38 +73,38 @@
         <path d="M22 30V10m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M7 30v5.5A2.5 2.5 0 0 0 9.5 38h25a2.5 2.5 0 0 0 2.5-2.5V30" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
       </svg>
-      <p class="dz-title">Drop your image tarball here</p>
-      <p class="dz-sub">the output of <code>docker save image:tag -o image.tar</code></p>
-      <button id="browse-btn" class="btn btn-ghost" type="button">Choose file…</button>
+      <p class="dz-title" data-i18n="dz.title">Drop your image tarball here</p>
+      <p class="dz-sub" data-i18n="dz.sub">the output of <code>docker save image:tag -o image.tar</code></p>
+      <button id="browse-btn" class="btn btn-ghost" type="button" data-i18n="dz.browse">Choose file…</button>
       <input id="file-input" type="file" accept=".tar,application/x-tar" hidden>
     </div>
 
     <div class="hero-alt">
-      <span>Nothing to test with?</span>
-      <button id="sample-btn" class="btn btn-ghost" type="button">Try a sample image</button>
-      <span class="hero-alt-note">bundled <code>layerscope/sample:latest</code> (92&nbsp;KiB) — a real docker&nbsp;save archive with an <code>add → modify → delete</code> history</span>
+      <span data-i18n="alt.q">Nothing to test with?</span>
+      <button id="sample-btn" class="btn btn-ghost" type="button" data-i18n="alt.sample">Try a sample image</button>
+      <span class="hero-alt-note" data-i18n="alt.note">bundled <code>layerscope/sample:latest</code> (92&nbsp;KiB) — a real docker&nbsp;save archive with an <code>add → modify → delete</code> history</span>
     </div>
 
     <div class="hero-alt">
-      <span>Before/after a rebuild?</span>
-      <button id="compare-btn" class="btn btn-ghost" type="button">Compare two images →</button>
-      <span class="hero-alt-note">both files stay on this device, side by side</span>
+      <span data-i18n="cmp.q">Before/after a rebuild?</span>
+      <button id="compare-btn" class="btn btn-ghost" type="button" data-i18n="cmp.btn">Compare two images →</button>
+      <span class="hero-alt-note" data-i18n="cmp.note">both files stay on this device, side by side</span>
     </div>
 
-    <p class="hero-alt-note shortcut-hint">Keyboard: <kbd>O</kbd> open a file · <kbd>S</kbd> try the sample · <kbd>Esc</kbd> back from results</p>
+    <p class="hero-alt-note shortcut-hint" data-i18n="kbd.hint">Keyboard: <kbd>O</kbd> open a file · <kbd>S</kbd> try the sample · <kbd>Esc</kbd> back from results</p>
 
     <ul class="hero-facts">
-      <li><span class="fact-idx">01</span><strong>Legacy + OCI</strong><span class="fact-body">manifest.json and index.json layouts, gzip layers via DecompressionStream</span></li>
-      <li><span class="fact-idx">02</span><strong>Memory-safe</strong><span class="fact-body">Reads the archive in slices; memory scales with the largest layer (tested up to 150 MiB per layer)</span></li>
-      <li><span class="fact-idx">03</span><strong>dive-compatible</strong><span class="fact-body">same size, waste and efficiency definitions — cross-checked in CI</span></li>
+      <li><span class="fact-idx">01</span><strong data-i18n="fact1.title">Legacy + OCI</strong><span class="fact-body" data-i18n="fact1.body">manifest.json and index.json layouts, gzip layers via DecompressionStream</span></li>
+      <li><span class="fact-idx">02</span><strong data-i18n="fact2.title">Memory-safe</strong><span class="fact-body" data-i18n="fact2.body">Reads the archive in slices; memory scales with the largest layer (tested up to 150 MiB per layer)</span></li>
+      <li><span class="fact-idx">03</span><strong data-i18n="fact3.title">dive-compatible</strong><span class="fact-body" data-i18n="fact3.body">same size, waste and efficiency definitions — cross-checked in CI</span></li>
     </ul>
   </div>
 
   <div class="container" id="how">
     <div class="how-grid">
-      <div class="how-card"><span class="how-step">01</span><h2>Parse the tar</h2><p>Headers are read sequentially with File.slice. Legacy (manifest.json) and OCI (index.json + blobs/) layouts are both recognized; gzip layers stream through DecompressionStream.</p></div>
-      <div class="how-card"><span class="how-step">02</span><h2>Diff each layer</h2><p>Every layer is compared against the squashed filesystem below it: files added, modified or deleted — including <code>.wh.</code> whiteout files and <code>.wh..wh..opq</code> opaque markers.</p></div>
-      <div class="how-card"><span class="how-step">03</span><h2>Score it</h2><p>Files overwritten or removed in later layers still occupy space in earlier ones. layerscope computes wasted bytes and an efficiency score with dive's formula, plus the 20 largest files.</p></div>
+      <div class="how-card"><span class="how-step">01</span><h2 data-i18n="how1.title">Parse the tar</h2><p data-i18n="how1.body">Headers are read sequentially with File.slice. Legacy (manifest.json) and OCI (index.json + blobs/) layouts are both recognized; gzip layers stream through DecompressionStream.</p></div>
+      <div class="how-card"><span class="how-step">02</span><h2 data-i18n="how2.title">Diff each layer</h2><p data-i18n="how2.body">Every layer is compared against the squashed filesystem below it: files added, modified or deleted — including <code>.wh.</code> whiteout files and <code>.wh..wh..opq</code> opaque markers.</p></div>
+      <div class="how-card"><span class="how-step">03</span><h2 data-i18n="how3.title">Score it</h2><p data-i18n="how3.body">Files overwritten or removed in later layers still occupy space in earlier ones. layerscope computes wasted bytes and an efficiency score with dive's formula, plus the 20 largest files.</p></div>
     </div>
   </div>
 </section>

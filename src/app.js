@@ -6,6 +6,7 @@ import { buildSuggestions } from './core/insights.js';
 import { compareAnalyses } from './core/compare.js';
 import { buildExport, exportToJSON, exportToCSV, exportFilename } from './core/exporter.js';
 import { shortcutAction } from './shortcuts.js';
+import { STRINGS, LANG_KEY, resolveLang, nextLang } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -744,6 +745,28 @@ $('#sample-btn').addEventListener('click', async () => {
 });
 
 $('#analyze-another').addEventListener('click', () => showView('landing'));
+
+// Language (landing view, phase 1; see src/i18n.js). Default English; the choice is remembered.
+function readSavedLang() {
+  try { return localStorage.getItem(LANG_KEY); } catch { return null; }
+}
+function applyLang(lang) {
+  const dict = STRINGS[lang];
+  for (const el of $$('[data-i18n]')) {
+    const v = dict[el.dataset.i18n];
+    if (v !== undefined) el.innerHTML = v;
+  }
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dataset.lang = lang;
+  try { localStorage.setItem(LANG_KEY, lang); } catch { /* storage may be blocked; the choice just won't persist */ }
+}
+let currentLang = resolveLang(readSavedLang());
+applyLang(currentLang);
+$('#lang-toggle').addEventListener('click', () => {
+  currentLang = nextLang(currentLang);
+  applyLang(currentLang);
+});
 
 // Keyboard shortcuts (see src/shortcuts.js). Only active on the landing and analysis views.
 document.addEventListener('keydown', (e) => {
