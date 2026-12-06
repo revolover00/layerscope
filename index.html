@@ -117,7 +117,7 @@
 
     <div class="summary-bar">
       <div class="summary-id">
-        <p class="summary-eyebrow">image</p>
+        <p class="summary-eyebrow" data-i18n="sum.eyebrow">image</p>
         <h2 id="image-name" class="image-name">—</h2>
         <div class="summary-chips">
           <span id="chip-format" class="chip">—</span>
@@ -127,24 +127,24 @@
       </div>
 
       <div class="summary-stats">
-        <div class="stat"><span class="stat-label">Total size</span><span id="stat-total" class="stat-value">—</span><span class="stat-sub">uncompressed size of all layers</span></div>
-        <div class="stat"><span class="stat-label" title="dive's definition: total bytes of every file that is seen in more than one layer or was deleted — including the copy that still exists in the final image (the surviving copy).">Wasted</span><span id="stat-wasted" class="stat-value stat-warn">—</span><span class="stat-sub">dive's waste estimate — surviving copies included</span></div>
-        <div class="stat"><span class="stat-label" title="Bytes you could actually get back by flattening the image: wasted bytes minus the copies that survive in the final squashed image.">Reclaimable</span><span id="stat-reclaimable" class="stat-value stat-ok">—</span><span class="stat-sub">wasted minus the surviving copies</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="stat.total">Total size</span><span id="stat-total" class="stat-value">—</span><span class="stat-sub" data-i18n="stat.total.sub">uncompressed size of all layers</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="stat.wasted" title="dive's definition: total bytes of every file that is seen in more than one layer or was deleted — including the copy that still exists in the final image (the surviving copy).">Wasted</span><span id="stat-wasted" class="stat-value stat-warn">—</span><span class="stat-sub" data-i18n="stat.wasted.sub">dive's waste estimate — surviving copies included</span></div>
+        <div class="stat"><span class="stat-label" data-i18n="stat.recl" title="Bytes you could actually get back by flattening the image: wasted bytes minus the copies that survive in the final squashed image.">Reclaimable</span><span id="stat-reclaimable" class="stat-value stat-ok">—</span><span class="stat-sub" data-i18n="stat.recl.sub">wasted minus the surviving copies</span></div>
         <div class="stat stat-gauge">
           <div class="gauge" role="img" aria-label="Efficiency score">
             <svg viewBox="0 0 120 120" width="96" height="96">
               <circle class="gauge-track" cx="60" cy="60" r="52"/>
               <circle id="gauge-fill" class="gauge-fill" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
             </svg>
-            <div class="gauge-center"><span id="gauge-value">—</span><span class="gauge-label">efficiency</span></div>
+            <div class="gauge-center"><span id="gauge-value">—</span><span class="gauge-label" data-i18n="gauge.label">efficiency</span></div>
           </div>
         </div>
       </div>
 
       <div class="summary-actions">
-        <button id="analyze-another" class="btn btn-ghost" type="button">← Analyze another</button>
-        <button id="export-json" class="btn btn-ghost" type="button" aria-label="Download the analysis as JSON">Export JSON</button>
-        <button id="export-csv" class="btn btn-ghost" type="button" aria-label="Download the analysis as CSV">Export CSV</button>
+        <button id="analyze-another" class="btn btn-ghost" type="button" data-i18n="analyze.another">← Analyze another</button>
+        <button id="export-json" class="btn btn-ghost" type="button" aria-label="Download the analysis as JSON" data-i18n="export.json">Export JSON</button>
+        <button id="export-csv" class="btn btn-ghost" type="button" aria-label="Download the analysis as CSV" data-i18n="export.csv">Export CSV</button>
       </div>
     </div>
 
@@ -155,10 +155,10 @@
     <div id="warnings" class="warnings" hidden></div>
 
     <div class="tabs" role="tablist" aria-label="Analysis views">
-      <button class="tab is-active" id="tab-layers" role="tab" aria-selected="true" aria-controls="panel-layers">Layers</button>
-      <button class="tab" id="tab-top" role="tab" aria-selected="false" aria-controls="panel-top">Top 20 files</button>
-      <button class="tab" id="tab-wasted" role="tab" aria-selected="false" aria-controls="panel-wasted">Wasted space</button>
-      <button class="tab" id="tab-suggestions" role="tab" aria-selected="false" aria-controls="panel-suggestions">Suggestions</button>
+      <button class="tab is-active" id="tab-layers" role="tab" aria-selected="true" aria-controls="panel-layers" data-i18n="tab.layers">Layers</button>
+      <button class="tab" id="tab-top" role="tab" aria-selected="false" aria-controls="panel-top" data-i18n="tab.top">Top 20 files</button>
+      <button class="tab" id="tab-wasted" role="tab" aria-selected="false" aria-controls="panel-wasted" data-i18n="tab.wasted">Wasted space</button>
+      <button class="tab" id="tab-suggestions" role="tab" aria-selected="false" aria-controls="panel-suggestions" data-i18n="tab.suggestions">Suggestions</button>
     </div>
 
     <!-- Layers panel -->
@@ -166,7 +166,7 @@
       <div class="layers-layout">
         <div class="layer-list-wrap">
           <table class="table layer-table" id="layer-table">
-            <thead><tr><th>#</th><th>Size</th><th>Layer size</th><th>Command</th></tr></thead>
+            <thead><tr><th>#</th><th data-i18n="th.size">Size</th><th data-i18n="th.layersize">Layer size</th><th data-i18n="th.command">Command</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -198,10 +198,10 @@
           <div class="ld-controls">
             <input id="ld-filter" class="filter-input" type="search" placeholder="Filter paths…" aria-label="Filter files in this layer">
             <div class="segmented" id="ld-kind" role="group" aria-label="Which changes to show">
-              <button class="seg-btn is-active" data-kind="all" type="button">All</button>
-              <button class="seg-btn" data-kind="added" type="button">Added</button>
-              <button class="seg-btn" data-kind="modified" type="button">Modified</button>
-              <button class="seg-btn" data-kind="deleted" type="button">Deleted</button>
+              <button class="seg-btn is-active" data-kind="all" type="button" data-i18n="seg.all">All</button>
+              <button class="seg-btn" data-kind="added" type="button" data-i18n="seg.added">Added</button>
+              <button class="seg-btn" data-kind="modified" type="button" data-i18n="seg.modified">Modified</button>
+              <button class="seg-btn" data-kind="deleted" type="button" data-i18n="seg.deleted">Deleted</button>
             </div>
           </div>
           <div id="ld-file-list" class="file-list" tabindex="0" aria-label="File changes in this layer"></div>
@@ -214,17 +214,17 @@
     <div id="panel-top" class="panel" role="tabpanel" aria-labelledby="tab-top" hidden>
       <div class="panel-head">
         <div>
-          <h3>The 20 largest files</h3>
+          <h3 data-i18n="top.h3">The 20 largest files</h3>
           <p class="panel-sub" id="top-scope-note">—</p>
         </div>
         <div class="segmented" id="top-scope" role="group" aria-label="Ranking scope">
-          <button class="seg-btn is-active" data-scope="layers" type="button">Across all layers</button>
-          <button class="seg-btn" data-scope="final" type="button">In final image</button>
+          <button class="seg-btn is-active" data-scope="layers" type="button" data-i18n="scope.layers">Across all layers</button>
+          <button class="seg-btn" data-scope="final" type="button" data-i18n="scope.final">In final image</button>
         </div>
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: the 20 largest files">
 <table class="table top-table">
-        <thead><tr><th>#</th><th>Path</th><th>Size</th><th>Share</th><th id="top-col-context">Layer</th></tr></thead>
+        <thead><tr><th>#</th><th data-i18n="th.path">Path</th><th data-i18n="th.size">Size</th><th data-i18n="th.share">Share</th><th id="top-col-context">Layer</th></tr></thead>
         <tbody id="top-tbody"></tbody>
       </table>
 </div>
@@ -253,12 +253,12 @@
         </div>
       </div>
       <div class="panel-head">
-        <div><h3>Wasted space by file</h3><p class="panel-sub">Paths present in more than one layer, largest first.</p></div>
+        <div><h3 data-i18n="wasted.h3">Wasted space by file</h3><p class="panel-sub">Paths present in more than one layer, largest first.</p></div>
         <input id="wasted-filter" class="filter-input" type="search" placeholder="Filter paths…" aria-label="Filter wasted paths">
       </div>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Table: wasted space by file">
 <table class="table wasted-table">
-        <thead><tr><th>Path</th><th>Copies</th><th>Cumulative</th><th>Share of waste</th><th><span class="vh">Share of waste (bar)</span></th></tr></thead>
+        <thead><tr><th data-i18n="th.path">Path</th><th data-i18n="th.copies">Copies</th><th data-i18n="th.cumulative">Cumulative</th><th data-i18n="th.shareofwaste">Share of waste</th><th><span class="vh">Share of waste (bar)</span></th></tr></thead>
         <tbody id="wasted-tbody"></tbody>
       </table>
 </div>

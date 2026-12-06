@@ -396,6 +396,9 @@ html[dir="rtl"] .hero-term, html[dir="rtl"] .hero-term-body { direction: ltr; }
 
 /* ---------- tables ---------- */
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* RTL: keep the scroll box LTR so wide tables overflow to the end and can be scrolled; the table itself stays RTL. */
+html[dir="rtl"] .table-scroll { direction: ltr; }
+html[dir="rtl"] .table-scroll > table { direction: rtl; }
 .top-table, .wasted-table { min-width: 560px; }
 .table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .table th {

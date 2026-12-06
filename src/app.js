@@ -379,7 +379,7 @@ function renderTopFiles() {
   $('#top-scope-note').textContent = scope === 'layers'
     ? 'Largest individual layer entries — the same path can appear once per layer.'
     : 'Largest files present in the final squashed image.';
-  $('#top-col-context').textContent = scope === 'layers' ? 'Layer' : 'Type';
+  $('#top-col-context').textContent = STRINGS[document.documentElement.lang === 'ar' ? 'ar' : 'en'][scope === 'layers' ? 'th.layer' : 'th.type'];
 
   const data = scope === 'layers' ? a.topLayerEntries : a.topFinalFiles;
   const max = Math.max(1, ...data.map((d) => d.size));
