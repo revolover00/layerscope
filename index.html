@@ -234,7 +234,7 @@
     <div id="panel-wasted" class="panel" role="tabpanel" aria-labelledby="tab-wasted" hidden>
       <div class="wasted-top">
         <div class="wasted-explainer">
-          <h3>Why files can be “wasted”</h3>
+          <h3 data-i18n="why.h3">Why files can be “wasted”</h3>
           <p>Docker layers are immutable. When a later layer <em>overwrites</em> or <em>deletes</em> a file, the old bytes stay in the earlier layer forever. dive and layerscope count every occurrence of a path across layers; an image is efficient when few paths appear in multiple layers. <strong>Wasted</strong> is dive's number — it deliberately includes the copy that still exists, which keeps layerscope comparable with dive. <strong>Reclaimable</strong> is the smaller number you actually get back if you flatten the image into one layer.</p>
           <ul class="formula-list">
             <li><span class="formula-key">efficiency</span><span>Σ min(occurrence sizes) ÷ Σ cumulative sizes</span></li>
@@ -268,7 +268,7 @@
     <!-- Suggestions panel -->
     <div id="panel-suggestions" class="panel" role="tabpanel" aria-labelledby="tab-suggestions" hidden>
       <div class="panel-head">
-        <div><h3>What to change</h3><p class="panel-sub">Concrete fixes for what the analysis found, each with the bytes involved. Evidence comes from the layer tar headers — when only an upper bound is provable, the text says so.</p></div>
+        <div><h3 data-i18n="chg.h3">What to change</h3><p class="panel-sub">Concrete fixes for what the analysis found, each with the bytes involved. Evidence comes from the layer tar headers — when only an upper bound is provable, the text says so.</p></div>
         <span id="suggestions-count" class="chip">—</span>
       </div>
       <div id="suggestions-list" class="suggestions-list"></div>
@@ -284,42 +284,42 @@
 
     <div class="compare-head">
       <div class="compare-head-text">
-        <p class="summary-eyebrow">compare</p>
-        <h2 class="compare-title" tabindex="-1" id="compare-title">Compare two images</h2>
-        <p class="panel-sub">Drop two <code>docker save</code> tarballs — typically the same image before and after a Dockerfile change. Both files stay on this device; nothing is uploaded.</p>
+        <p class="summary-eyebrow" data-i18n="cmp.eyebrow">compare</p>
+        <h2 class="compare-title" tabindex="-1" id="compare-title" data-i18n="cmp.title">Compare two images</h2>
+        <p class="panel-sub" data-i18n="cmp.sub">Drop two <code>docker save</code> tarballs — typically the same image before and after a Dockerfile change. Both files stay on this device; nothing is uploaded.</p>
       </div>
       <div class="summary-actions">
-        <button id="compare-swap" class="btn btn-ghost" type="button" aria-label="Swap the two images">Swap sides ⇄</button>
-        <button id="compare-back" class="btn btn-ghost" type="button">← Back</button>
+        <button id="compare-swap" class="btn btn-ghost" type="button" aria-label="Swap the two images" data-i18n="cmp.swap">Swap sides ⇄</button>
+        <button id="compare-back" class="btn btn-ghost" type="button" data-i18n="cmp.back">← Back</button>
       </div>
     </div>
 
     <div class="compare-grid">
       <div class="compare-slot">
-        <p class="compare-slot-label"><span class="compare-badge" aria-hidden="true">A</span> before</p>
+        <p class="compare-slot-label"><span class="compare-badge" aria-hidden="true">A</span> <span data-i18n="cmp.slot.a">before</span></p>
         <div id="compare-drop-a" class="dropzone compare-dropzone" role="button" tabindex="0" aria-label="Choose the first (before) image tarball">
           <svg class="dz-icon" width="34" height="34" viewBox="0 0 44 44" fill="none" aria-hidden="true">
             <path d="M22 30V10m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M7 30v5.5A2.5 2.5 0 0 0 9.5 38h25a2.5 2.5 0 0 0 2.5-2.5V30" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
-          <p class="dz-title">Drop image A here</p>
-          <button id="compare-browse-a" class="btn btn-ghost" type="button">Choose file…</button>
+          <p class="dz-title" data-i18n="cmp.drop.a">Drop image A here</p>
+          <button id="compare-browse-a" class="btn btn-ghost" type="button" data-i18n="dz.browse">Choose file…</button>
           <input id="compare-file-a" type="file" accept=".tar,application/x-tar" hidden>
         </div>
-        <p id="compare-status-a" class="compare-slot-status" aria-live="polite">No image loaded yet.</p>
+        <p id="compare-status-a" class="compare-slot-status" aria-live="polite" data-i18n="cmp.noimg">No image loaded yet.</p>
       </div>
       <div class="compare-slot">
-        <p class="compare-slot-label"><span class="compare-badge" aria-hidden="true">B</span> after</p>
+        <p class="compare-slot-label"><span class="compare-badge" aria-hidden="true">B</span> <span data-i18n="cmp.slot.b">after</span></p>
         <div id="compare-drop-b" class="dropzone compare-dropzone" role="button" tabindex="0" aria-label="Choose the second (after) image tarball">
           <svg class="dz-icon" width="34" height="34" viewBox="0 0 44 44" fill="none" aria-hidden="true">
             <path d="M22 30V10m0 0-8 8m8-8 8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M7 30v5.5A2.5 2.5 0 0 0 9.5 38h25a2.5 2.5 0 0 0 2.5-2.5V30" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
-          <p class="dz-title">Drop image B here</p>
-          <button id="compare-browse-b" class="btn btn-ghost" type="button">Choose file…</button>
+          <p class="dz-title" data-i18n="cmp.drop.b">Drop image B here</p>
+          <button id="compare-browse-b" class="btn btn-ghost" type="button" data-i18n="dz.browse">Choose file…</button>
           <input id="compare-file-b" type="file" accept=".tar,application/x-tar" hidden>
         </div>
-        <p id="compare-status-b" class="compare-slot-status" aria-live="polite">No image loaded yet.</p>
+        <p id="compare-status-b" class="compare-slot-status" aria-live="polite" data-i18n="cmp.noimg">No image loaded yet.</p>
       </div>
     </div>
 
@@ -329,34 +329,34 @@
       <h3 id="compare-results-title" class="compare-results-title" tabindex="-1">A → B</h3>
       <div class="compare-deltas" role="group" aria-label="Metric changes between the two images">
         <div class="compare-delta" role="group" aria-label="Total size change">
-          <span class="cd-label">Total size</span>
+          <span class="cd-label" data-i18n="cd.total">Total size</span>
           <span class="cd-value" id="cd-total">—</span>
           <span class="cd-sub" id="cd-total-sub">—</span>
         </div>
         <div class="compare-delta" role="group" aria-label="Wasted bytes change">
-          <span class="cd-label">Wasted</span>
+          <span class="cd-label" data-i18n="cd.wasted">Wasted</span>
           <span class="cd-value" id="cd-wasted">—</span>
           <span class="cd-sub" id="cd-wasted-sub">—</span>
         </div>
         <div class="compare-delta" role="group" aria-label="Reclaimable bytes change">
-          <span class="cd-label">Reclaimable</span>
+          <span class="cd-label" data-i18n="cd.reclaimable">Reclaimable</span>
           <span class="cd-value" id="cd-reclaimable">—</span>
           <span class="cd-sub" id="cd-reclaimable-sub">—</span>
         </div>
         <div class="compare-delta" role="group" aria-label="Efficiency score change">
-          <span class="cd-label">Efficiency</span>
+          <span class="cd-label" data-i18n="cd.efficiency">Efficiency</span>
           <span class="cd-value" id="cd-efficiency">—</span>
           <span class="cd-sub" id="cd-efficiency-sub">—</span>
         </div>
         <div class="compare-delta" role="group" aria-label="Layer count change">
-          <span class="cd-label">Layers</span>
+          <span class="cd-label" data-i18n="cd.layers">Layers</span>
           <span class="cd-value" id="cd-layers">—</span>
           <span class="cd-sub" id="cd-layers-sub">—</span>
         </div>
       </div>
 
       <div class="panel-head">
-        <div><h3>Paths whose size changed most</h3><p class="panel-sub">Final manifest comparison — paths present in both images at the same size, or in neither, are omitted. A file that was created and then deleted shows up in the size and waste deltas above, not in this table.</p></div>
+        <div><h3 data-i18n="cmp.paths.h3">Paths whose size changed most</h3><p class="panel-sub">Final manifest comparison — paths present in both images at the same size, or in neither, are omitted. A file that was created and then deleted shows up in the size and waste deltas above, not in this table.</p></div>
       </div>
       <div class="table-scroll">
         <table class="table compare-table">
@@ -364,7 +364,7 @@
           <tbody id="compare-tbody"></tbody>
         </table>
       </div>
-      <p id="compare-empty" class="empty-state" hidden>The final file sets are byte-for-byte identical — all savings come from overwritten or deleted intermediate copies (see the deltas above).</p>
+      <p id="compare-empty" class="empty-state" hidden data-i18n="cmp.empty">The final file sets are byte-for-byte identical — all savings come from overwritten or deleted intermediate copies (see the deltas above).</p>
       <p id="compare-counts" class="compare-counts"></p>
     </div>
 
@@ -376,10 +376,10 @@
   <div class="container footer-inner">
     <div class="footer-col">
       <p class="footer-title">layerscope</p>
-      <p>Analyze Docker images without uploading them. Nothing from your image is stored or uploaded. Layers are read as a stream and only tar headers are used for the analysis (zstd fallback layers are also hashed locally to verify them).</p>
+      <p data-i18n="ft.about">Analyze Docker images without uploading them. Nothing from your image is stored or uploaded. Layers are read as a stream and only tar headers are used for the analysis (zstd fallback layers are also hashed locally to verify them).</p>
     </div>
     <div class="footer-col">
-      <p class="footer-title">Limits</p>
+      <p class="footer-title" data-i18n="ft.limits">Limits</p>
       <ul>
         <li>zstd layers — supported: natively where the browser provides it, otherwise via the bundled pure-JS decoder (one layer in memory). The oci-save-zstd fixture passes dive's golden.</li>
         <li>Whole-archive <code>.tar.gz</code> of a <code>docker save</code> output is not supported — save with uncompressed layers.</li>
@@ -388,8 +388,8 @@
       </ul>
     </div>
     <div class="footer-col">
-      <p class="footer-title">Privacy</p>
-      <p>Everything happens locally in your browser tab. Nothing is uploaded, nothing is stored, no cookies, no analytics.</p>
+      <p class="footer-title" data-i18n="ft.privacy">Privacy</p>
+      <p data-i18n="ft.privacy.body">Everything happens locally in your browser tab. Nothing is uploaded, nothing is stored, no cookies, no analytics.</p>
     </div>
   </div>
   <div class="container footer-bottom">
