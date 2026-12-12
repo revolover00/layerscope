@@ -166,14 +166,20 @@ test('CLI: --max-layer-bytes refusal on a zstd layer exits 2 with the engine mes
   assert.match(r.stderr.toString(), /max-layer-bytes|exceeding/i);
 });
 
-test('CLI: a gzip-wrapped archive is refused with the unpack hint (outer wrappers unsupported)', async (t) => {
+test('CLI: a gzip-wrapped archive is analyzed and matches the unwrapped report (outer wrappers supported)', async (t) => {
   const buf = await buildFixtureAsync('legacy-save');
   const dir = withTempDir(t);
+  const plain = join(dir, 'image.tar');
   const gz = join(dir, 'image.tar.gz');
+  writeFileSync(plain, buf);
   writeFileSync(gz, zlib.gzipSync(buf));
-  const r = runCli(['analyze', gz]);
-  assert.equal(r.status, 2);
-  assert.match(r.stderr.toString(), /gzip-compressed \(\.tar\.gz\)/);
+  const fromPlain = runCli(['analyze', plain, '--json']);
+  const fromGz = runCli(['analyze', gz, '--json']);
+  assert.equal(fromGz.status, 0, fromGz.stderr.toString());
+  // compressedArchiveBytes is the size of the file on disk, so it differs by design;
+  // every analysis number must match the unwrapped archive.
+  const strip = (out) => { const j = JSON.parse(out.toString()); delete j.image.compressedArchiveBytes; return j; };
+  assert.deepEqual(strip(fromGz.stdout), strip(fromPlain.stdout));
 });
 
 test('CLI: reading the archive from stdin produces the same report as reading it from disk', async (t) => {

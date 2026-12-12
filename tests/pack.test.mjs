@@ -22,6 +22,7 @@ const EXPECTED = [
   'src/core/analyze.js',
   'src/core/format.js',
   'src/core/model.js',
+  'src/core/sha256.js',
   'src/core/tar.js',
   'src/core/zstd-decode.js',
   'src/core/zstd.js',
