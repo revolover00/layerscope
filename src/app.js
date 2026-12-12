@@ -191,7 +191,7 @@ function renderSuggestions(a) {
   if (!list) return;
   const empty = $('#suggestions-empty');
   const count = $('#suggestions-count');
-  const suggestions = buildSuggestions(a);
+  const suggestions = buildSuggestions(a, { lang: document.documentElement.lang === 'ar' ? 'ar' : 'en' });
   list.innerHTML = '';
 
   if (count) count.textContent = suggestions.length === 0 ? t('sugg.zero') : t('sugg.count', { n: suggestions.length });
