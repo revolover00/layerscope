@@ -317,3 +317,27 @@ test('buildSuggestions tolerates a missing/empty analysis object', () => {
   assert.deepEqual(buildSuggestions(null), []);
   assert.deepEqual(buildSuggestions({}), []);
 });
+
+// ---------------- language ----------------
+
+test('suggestions default to English; lang:"ar" translates title, detail and fix', async () => {
+  const big = randomContent(128 * 1024, 11);
+  const a = await analyze([
+    [{ name: 'data/big.bin', content: big, mode: 0o644 }, { name: 'etc/keep.txt', content: Buffer.from('keep\n') }],
+    [{ name: 'data/.wh.big.bin', typeflag: '0', content: Buffer.alloc(0) }],
+  ], [
+    { created_by: '/bin/sh -c dd if=/dev/urandom of=/data/big.bin bs=1k count=128' },
+    { created_by: '/bin/sh -c rm /data/big.bin' },
+  ]);
+  const en = byId(buildSuggestions(a), 'add-then-delete')[0];
+  const ar = byId(buildSuggestions(a, { lang: 'ar' }), 'add-then-delete')[0];
+  assert.ok(en && ar);
+  assert.match(en.title, /^A file is added in one layer and deleted in a later one$/);
+  assert.match(en.detail, /is written in layer 1 and removed in layer 2\./);
+  assert.match(en.fix, /^Create and delete the file inside a single RUN instruction/);
+  assert.notEqual(ar.title, en.title);
+  assert.match(ar.detail, /الـ layer 1/);
+  assert.match(ar.detail, /data\/big\.bin/);
+  assert.equal(ar.bytesReclaimable, en.bytesReclaimable, 'numbers do not change with language');
+  assert.deepEqual(ar.layers, en.layers);
+});

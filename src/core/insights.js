@@ -11,6 +11,7 @@
 // survives, at most all copies before the last are reclaimable.
 
 import { formatBytes, formatCount } from './format.js';
+import { t, tn } from '../i18n.js';
 
 // ---------------- cache-path recognition ----------------
 // Directory-style markers: a whiteout of the directory or any path below it
@@ -126,7 +127,7 @@ function capPaths(paths) {
 }
 
 // ---------------- rule 1: add then delete in a later layer ----------------
-function ruleAddThenDelete(a, stats) {
+function ruleAddThenDelete(a, stats, lang) {
   const matches = [];
   for (const s of stats.values()) {
     if (!s.deletedLast || s.writeCount === 0) continue;
@@ -148,20 +149,15 @@ function ruleAddThenDelete(a, stats) {
   return {
     id: 'add-then-delete',
     severity: severityFor(bytes),
-    title: matches.length === 1
-      ? 'A file is added in one layer and deleted in a later one'
-      : `${formatCount(matches.length)} files are added in one layer and deleted in a later one`,
-    detail:
-      `${first.path} is written in layer ${first.firstLayer + 1} and removed in layer ${first.deleteLayer + 1}. ` +
-      `Up to ${formatBytes(bytes)} of earlier-layer bytes for these paths disappear only if creation and removal ` +
-      `happen in the same step. (Upper bound — it assumes nothing of these files is needed between the layers.)`,
+    title: tn('sg.addDel.title', matches.length, { n: formatCount(matches.length) }, lang),
+    detail: t('sg.addDel.detail', {
+      path: first.path, from: first.firstLayer + 1, to: first.deleteLayer + 1, size: formatBytes(bytes),
+    }, lang),
     layers,
     paths,
     morePaths,
     bytesReclaimable: bytes,
-    fix:
-      'Create and delete the file inside a single RUN instruction (e.g. "RUN build && … && rm -rf build/"), or use a ' +
-      'multi-stage build and copy only the result into the final image — the intermediate bytes then never enter any layer.',
+    fix: t('sg.addDel.fix', {}, lang),
   };
 }
 
@@ -170,7 +166,7 @@ function ruleAddThenDelete(a, stats) {
 // an earlier layer is wiped by a whiteout in a later layer. Directory
 // whiteouts cover everything written below them; file whiteouts cover only
 // themselves.
-function ruleCacheCleanup(a, stats) {
+function ruleCacheCleanup(a, stats, lang) {
   const wipes = [];
   for (const layer of a.layers) {
     for (const d of layer.deleted) {
@@ -212,24 +208,18 @@ function ruleCacheCleanup(a, stats) {
   return {
     id: 'cache-cleanup',
     severity: severityFor(bytes),
-    title: `Package-manager ${labels.length === 1 ? labels[0] : 'caches'} created in one layer and removed in a later one`,
-    detail:
-      `Cache files under ${labels.join(', ')} are written in one layer and whited-out in a later layer. ` +
-      `Up to ${formatBytes(bytes)} of cache bytes remain in the image although the caches were meant to be temporary. ` +
-      `(Upper bound — only writes strictly before the removal are counted.)`,
+    title: t('sg.cache.title', { what: labels.length === 1 ? labels[0] : t('sg.caches', {}, lang) }, lang),
+    detail: t('sg.cache.detail', { labels: labels.join(', '), size: formatBytes(bytes) }, lang),
     layers,
     paths,
     morePaths,
     bytesReclaimable: bytes,
-    fix:
-      'Run the install and the cleanup in the same RUN (e.g. "apt-get update && apt-get install -y … && rm -rf /var/lib/apt/lists/*"), ' +
-      'or use the package manager’s no-cache option (apk add --no-cache, pip install --no-cache-dir). ' +
-      'The cache then never reaches a layer in the first place.',
+    fix: t('sg.cache.fix', {}, lang),
   };
 }
 
 // ---------------- rule 3: same path rewritten in multiple layers ----------------
-function ruleRewrittenPaths(a, stats) {
+function ruleRewrittenPaths(a, stats, lang) {
   const candidates = [];
   for (const s of stats.values()) {
     if (s.writeCount < 2) continue;
@@ -247,18 +237,18 @@ function ruleRewrittenPaths(a, stats) {
   return {
     id: 'rewritten-paths',
     severity: severityFor(bytes),
-    title: `${candidates.length === 1 ? 'A path is' : `${formatCount(candidates.length)} paths are`} rewritten in multiple layers`,
-    detail:
-      `${top.path} is written ${top.count}×; earlier copies are fully replaced later. ` +
-      `Up to ${formatBytes(bytes)} across the ${shown.length === 1 ? 'listed path' : `${shown.length} largest paths`} ` +
-      `lives only in overwritten layers.`,
+    title: tn('sg.rew.title', candidates.length, { n: formatCount(candidates.length) }, lang),
+    detail: t('sg.rew.detail', {
+      path: top.path,
+      count: top.count,
+      size: formatBytes(bytes),
+      scope: shown.length === 1 ? t('sg.rew.listed', {}, lang) : t('sg.rew.largest', { n: shown.length }, lang),
+    }, lang),
     layers,
     paths,
     morePaths,
     bytesReclaimable: bytes,
-    fix:
-      'Rewrite the file in a single RUN (combine the steps that produce it), or copy it in from an earlier stage. ' +
-      'Docker layers are immutable — even a one-byte change re-stores the entire file.',
+    fix: t('sg.rew.fix', {}, lang),
   };
 }
 
@@ -268,7 +258,7 @@ function ruleRewrittenPaths(a, stats) {
 // whose size is unchanged inside a metadata-looking layer; without a
 // metadata-looking command only very large equal-size rewrites are reported
 // (and worded cautiously — the data cannot prove intent).
-function ruleMetadataLayer(a, stats) {
+function ruleMetadataLayer(a, stats, lang) {
   const suspects = new Map(); // path -> { path, size, layers: [], commandBacked }
   for (const layer of a.layers) {
     const commandBacked = METADATA_COMMAND_RE.test(layer.command || '');
@@ -302,27 +292,20 @@ function ruleMetadataLayer(a, stats) {
   return {
     id: 'metadata-only-rewrite',
     severity: severityFor(bytes),
-    title: anyCommandBacked
-      ? 'Metadata-only layer(s) re-store full file payloads'
-      : 'Large file(s) rewritten without a size change',
-    detail: anyCommandBacked
-      ? `Layers ${layerList} run a chown/chmod/chgrp-style command; ${formatCount(matches.length)} file(s) are re-stored ` +
-        `byte-identically in size because tar cannot express "metadata only". Up to ${formatBytes(bytes)} are duplicated.`
-      : `Layers ${layerList} re-store ${formatCount(matches.length)} file(s) with the same size. If only ownership or ` +
-        `permissions changed, the tar format still forces a full re-store; if the content changed at the same length, the earlier ` +
-        `copies are equally dead. Up to ${formatBytes(bytes)} are duplicated.`,
+    title: t(anyCommandBacked ? 'sg.meta.titleCmd' : 'sg.meta.titleNoCmd', {}, lang),
+    detail: t(anyCommandBacked ? 'sg.meta.detailCmd' : 'sg.meta.detailNoCmd', {
+      layers: layerList, n: formatCount(matches.length), size: formatBytes(bytes),
+    }, lang),
     layers,
     paths,
     morePaths,
     bytesReclaimable: bytes,
-    fix:
-      'Set ownership/permissions in the same step that creates the files (COPY --chown=… / --chmod=…, or chown inside the same RUN). ' +
-      'A separate chown/chmod layer duplicates every payload it touches.',
+    fix: t('sg.meta.fix', {}, lang),
   };
 }
 
 // ---------------- rule 5: largest wasted paths ----------------
-function ruleTopWastedPaths(a, stats) {
+function ruleTopWastedPaths(a, stats, lang) {
   const top = a.inefficiencies.filter((i) => i.sizeBytes > 0).slice(0, 5);
   if (!top.length) return null;
   let bytes = 0;
@@ -338,17 +321,13 @@ function ruleTopWastedPaths(a, stats) {
   return {
     id: 'top-wasted-paths',
     severity: severityFor(bytes),
-    title: 'Largest wasted paths',
-    detail:
-      `These ${top.length} path(s) account for the most duplicated bytes in the image. Each appears in at least two layers ` +
-      `(or was deleted); only the newest copy survives — up to ${formatBytes(bytes)} disappears if each path is built once.`,
+    title: t('sg.top.title', {}, lang),
+    detail: t('sg.top.detail', { n: top.length, size: formatBytes(bytes) }, lang),
     layers: uniqSorted([...layers]),
     paths: top.map((i) => i.path),
     morePaths: 0,
     bytesReclaimable: bytes,
-    fix:
-      'Reorder the Dockerfile so each file is written once — combine related RUN steps, produce artifacts in an earlier ' +
-      '"builder" stage and COPY only the result, or mount caches (RUN --mount=type=cache) instead of writing them into the image.',
+    fix: t('sg.top.fix', {}, lang),
   };
 }
 
@@ -359,12 +338,12 @@ const SEVERITY_RANK = { high: 0, medium: 1, low: 2 };
  * Build the list of suggestions for an analysis result.
  * Returns a new array (possibly empty), sorted by severity then bytes.
  */
-export function buildSuggestions(a) {
+export function buildSuggestions(a, { lang = 'en' } = {}) {
   if (!a || !Array.isArray(a.layers)) return [];
   const stats = pathWriteStats(a);
   const out = [];
   for (const rule of [ruleAddThenDelete, ruleCacheCleanup, ruleRewrittenPaths, ruleMetadataLayer, ruleTopWastedPaths]) {
-    const s = rule(a, stats);
+    const s = rule(a, stats, lang);
     if (s) out.push(s);
   }
   out.sort((x, y) =>
