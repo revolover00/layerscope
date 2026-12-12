@@ -6,7 +6,7 @@ import { buildSuggestions } from './core/insights.js';
 import { compareAnalyses } from './core/compare.js';
 import { buildExport, exportToJSON, exportToCSV, exportFilename } from './core/exporter.js';
 import { shortcutAction } from './shortcuts.js';
-import { STRINGS, LANG_KEY, resolveLang, nextLang } from './i18n.js';
+import { STRINGS, LANG_KEY, resolveLang, nextLang, t, tn } from './i18n.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -23,6 +23,7 @@ const state = {
   label: '',
   platform: null,
   compare: { a: null, b: null, running: false, queue: [] },  // per side: { analysis, label }
+  compareErr: { a: null, b: null },                           // per side: { name } after a failed load
 };
 
 // ---------------- helpers ----------------
@@ -58,7 +59,7 @@ function showError(message) {
     else $('#landing .hero').appendChild(box);
   }
   box.innerHTML = '';
-  const title = el('strong', '', 'Could not analyze that archive. ');
+  const title = el('strong', '', t('err.title'));
   box.appendChild(title);
   box.appendChild(document.createTextNode(message));
   box.hidden = false;
@@ -70,18 +71,18 @@ function showError(message) {
 async function analyze(blob, label, platform = null) {
   const overlay = $('#progress-overlay');
   overlay.hidden = false;
-  setProgress(0.02, 'Reading archive index…', label || '');
+  setProgress(0.02, t('progress.reading'), label || '');
 
   try {
     const analysis = await analyzeImage(blob, {
       topLimit: 20,
       platform,
       onProgress: (p) => {
-        if (p.phase === 'scan') setProgress(0.06, p.detail || 'Reading archive index…', label);
+        if (p.phase === 'scan') setProgress(0.06, p.detail || t('progress.reading'), label);
         else if (p.phase === 'layer') {
           const frac = 0.1 + 0.82 * ((p.index + (p.done ? 1 : 0)) / Math.max(1, p.total));
-          setProgress(frac, p.detail || `Layer ${p.index + 1}/${p.total}`, label);
-        } else if (p.phase === 'finalize') setProgress(0.95, 'Computing efficiency…', label);
+          setProgress(frac, p.detail || t('progress.layer', { i: p.index + 1, n: p.total }), label);
+        } else if (p.phase === 'finalize') setProgress(0.95, t('progress.finalize'), label);
       },
     });
     state.analysis = analysis;
@@ -93,7 +94,7 @@ async function analyze(blob, label, platform = null) {
     state.fileFilter = '';
     state.topScope = 'layers';
     state.wastedFilter = '';
-    setProgress(1, 'Done', label);
+    setProgress(1, t('progress.done'), label);
     renderAnalysis(analysis, label);
     overlay.hidden = true;
     showView('analysis');
@@ -114,7 +115,7 @@ function renderPlatformPicker(a) {
   const platforms = Array.isArray(a.platforms) ? a.platforms : [];
   if (platforms.length < 2) { row.hidden = true; return; }
   const selected = (platforms.find((p) => p.selected) || platforms[0]);
-  $('#platform-title').textContent = `Multi-platform image — analyzed ${formatPlatform(selected)}.`;
+  $('#platform-title').textContent = t('platform.title', { p: formatPlatform(selected) });
   const chips = $('#platform-chips');
   chips.innerHTML = '';
   for (const p of platforms) {
@@ -140,8 +141,8 @@ function renderAnalysis(a, label) {
   nameEl.textContent = fullName;
   nameEl.title = fullName; // full name on hover; the head pins to one ellipsized line
   $('#chip-format').textContent = a.format;
-  $('#chip-layers').textContent = `${a.layerCount} layer${a.layerCount === 1 ? '' : 's'}`;
-  $('#chip-compressed').textContent = `${formatBytes(a.compressedArchiveBytes)} archive`;
+  $('#chip-layers').textContent = tn('chip.layers', a.layerCount);
+  $('#chip-compressed').textContent = t('chip.archive', { size: formatBytes(a.compressedArchiveBytes) });
 
   $('#stat-total').textContent = formatBytes(a.totalSizeBytes);
   $('#stat-wasted').textContent = formatBytes(a.wastedBytes);
@@ -162,7 +163,7 @@ function renderAnalysis(a, label) {
   const warnBox = $('#warnings');
   warnBox.innerHTML = '';
   if (a.warnings.length) {
-    const title = el('strong', '', 'Notes:');
+    const title = el('strong', '', t('notes.title'));
     const ul = el('ul');
     for (const w of a.warnings) ul.appendChild(el('li', '', w));
     warnBox.appendChild(title);
@@ -182,7 +183,7 @@ function renderAnalysis(a, label) {
 // ---------------- render: suggestions ----------------
 
 function suggestionLayersText(layers) {
-  return `Layer${layers.length === 1 ? '' : 's'} ${layers.map((i) => i + 1).join(', ')}`;
+  return tn('sugg.layers', layers.length, { list: layers.map((i) => i + 1).join(', ') });
 }
 
 function renderSuggestions(a) {
@@ -193,7 +194,7 @@ function renderSuggestions(a) {
   const suggestions = buildSuggestions(a);
   list.innerHTML = '';
 
-  if (count) count.textContent = suggestions.length === 0 ? '0 found' : `${suggestions.length} found`;
+  if (count) count.textContent = suggestions.length === 0 ? t('sugg.zero') : t('sugg.count', { n: suggestions.length });
   if (empty) empty.hidden = suggestions.length !== 0;
 
   const frag = document.createDocumentFragment();
@@ -202,10 +203,10 @@ function renderSuggestions(a) {
     card.dataset.suggestionId = s.id;
 
     const head = el('div', 'suggestion-head');
-    const sev = el('span', `severity severity-${s.severity}`, s.severity);
-    sev.setAttribute('aria-label', `severity: ${s.severity}`);
+    const sev = el('span', `severity severity-${s.severity}`, t(`sev.${s.severity}`));
+    sev.setAttribute('aria-label', t('sugg.severity', { s: t(`sev.${s.severity}`) }));
     const title = el('h4', 'suggestion-title', s.title);
-    const bytes = el('span', 'suggestion-bytes', `up to ${formatBytes(s.bytesReclaimable)} reclaimable`);
+    const bytes = el('span', 'suggestion-bytes', t('sugg.reclaim', { size: formatBytes(s.bytesReclaimable) }));
     head.append(sev, title, bytes);
 
     const detail = el('p', 'suggestion-detail', s.detail);
@@ -214,7 +215,7 @@ function renderSuggestions(a) {
     meta.appendChild(el('span', 'suggestion-layers', suggestionLayersText(s.layers)));
     if (s.paths && s.paths.length) {
       const ul = el('ul', 'suggestion-paths');
-      ul.setAttribute('aria-label', 'Affected paths');
+      ul.setAttribute('aria-label', t('sugg.paths'));
       for (const p of s.paths) {
         const li = el('li');
         const code = el('code', '', p);
@@ -223,12 +224,12 @@ function renderSuggestions(a) {
       }
       meta.appendChild(ul);
       if (s.morePaths > 0) {
-        meta.appendChild(el('span', 'suggestion-more', `+${s.morePaths} more path${s.morePaths === 1 ? '' : 's'}`));
+        meta.appendChild(el('span', 'suggestion-more', `+${tn('sugg.more', s.morePaths)}`));
       }
     }
 
     const fix = el('p', 'suggestion-fix');
-    const fixLabel = el('strong', '', 'Fix. ');
+    const fixLabel = el('strong', '', t('sugg.fix'));
     fix.appendChild(fixLabel);
     fix.appendChild(document.createTextNode(s.fix));
 
@@ -287,8 +288,8 @@ function selectLayer(index) {
   $('#ld-command').title = layer.command;
   const copyBtn = $('#ld-copy-command');
   copyBtn.classList.remove('is-done', 'is-fail');
-  copyBtn.querySelector('.copy-btn-label').textContent = 'Copy';
-  $('#ld-digest').textContent = layer.digestId || 'digest unavailable (config has no diff_ids)';
+  copyBtn.querySelector('.copy-btn-label').textContent = t('copy.label');
+  $('#ld-digest').textContent = layer.digestId || t('ld.digestNone');
   $('#ld-size').textContent = formatBytes(layer.sizeBytes);
   $('#ld-blob').textContent = formatBytes(layer.compressedBytes);
   $('#ld-comp').textContent = layer.compression;
@@ -297,9 +298,9 @@ function selectLayer(index) {
   const added = layer.added.length;
   const modified = layer.modified.length;
   const deleted = layer.deleted.length + layer.opaqued.length;
-  $('#cnt-added').textContent = `${formatCount(added)} added`;
-  $('#cnt-modified').textContent = `${formatCount(modified)} modified`;
-  $('#cnt-deleted').textContent = `${formatCount(deleted)} deleted`;
+  $('#cnt-added').textContent = t('cnt.added', { n: formatCount(added) });
+  $('#cnt-modified').textContent = t('cnt.modified', { n: formatCount(modified) });
+  $('#cnt-deleted').textContent = t('cnt.deleted', { n: formatCount(deleted) });
   const total = Math.max(1, added + modified + deleted);
   $('#seg-added').style.width = `${(added / total) * 100}%`;
   $('#seg-modified').style.width = `${(modified / total) * 100}%`;
@@ -333,7 +334,7 @@ function renderFileList() {
   });
 
   if (!rows.length) {
-    list.appendChild(el('div', 'file-list-empty', 'No changes match this filter.'));
+    list.appendChild(el('div', 'file-list-empty', t('list.empty')));
     trunc.hidden = true;
     return;
   }
@@ -344,7 +345,7 @@ function renderFileList() {
     const row = el('div', 'file-row');
     const kind = el('span', `file-kind kind-${r.kind}`, r.kind.toUpperCase());
     const path = el('span', 'file-path', r.path);
-    path.title = r.opaque ? `opaque marker — contents of ${r.path} hidden from lower layers` : r.whiteout ? `whiteout: ${r.whiteout}` : r.path;
+    path.title = r.opaque ? t('list.opaqueTitle', { path: r.path }) : r.whiteout ? t('list.whiteout', { w: r.whiteout }) : r.path;
     let meta;
     if (r.kind === 'modified' && (r.type === 'dir' || r.oldType === '5')) {
       meta = el('span', 'file-meta', 'directory');
@@ -354,9 +355,9 @@ function renderFileList() {
       meta.appendChild(old);
       meta.appendChild(document.createTextNode(` → ${formatBytes(r.size)}`));
     } else if (r.opaque) {
-      meta = el('span', 'file-meta', 'opaque dir');
+      meta = el('span', 'file-meta', t('list.opaque'));
     } else if (r.kind === 'deleted') {
-      meta = el('span', 'file-meta', r.targetKnown ? `${r.directory ? 'dir' : 'file'} · ${formatBytes(r.removedBytes)} hidden below` : 'no target below');
+      meta = el('span', 'file-meta', r.targetKnown ? t('list.hidden', { kind: t(r.directory ? 'list.dir' : 'list.file'), size: formatBytes(r.removedBytes) }) : t('list.noTarget'));
     } else {
       meta = el('span', 'file-meta', formatBytes(r.size));
     }
@@ -365,7 +366,7 @@ function renderFileList() {
   }
   list.appendChild(frag);
   trunc.hidden = rows.length <= shown.length;
-  trunc.textContent = `Showing first ${shown.length} of ${formatCount(rows.length)} matching changes — narrow with the filter.`;
+  trunc.textContent = t('list.trunc', { shown: shown.length, total: formatCount(rows.length) });
 }
 
 // ---------------- render: top files ----------------
@@ -377,8 +378,8 @@ function renderTopFiles() {
   const tbody = $('#top-tbody');
   tbody.innerHTML = '';
   $('#top-scope-note').textContent = scope === 'layers'
-    ? 'Largest individual layer entries — the same path can appear once per layer.'
-    : 'Largest files present in the final squashed image.';
+    ? t('top.note.layers')
+    : t('top.note.final');
   $('#top-col-context').textContent = STRINGS[document.documentElement.lang === 'ar' ? 'ar' : 'en'][scope === 'layers' ? 'th.layer' : 'th.type'];
 
   const data = scope === 'layers' ? a.topLayerEntries : a.topFinalFiles;
@@ -476,11 +477,31 @@ function exportAnalysis(kind) {
 
 // ---------------- compare view ----------------
 
+// The slot status line is built from state, so it can be redrawn on a language switch.
+function renderCompareStatus(side) {
+  const status = $(`#compare-status-${side}`);
+  const ok = state.compare[side];
+  const err = state.compareErr[side];
+  status.classList.toggle('is-loaded', !!ok);
+  status.classList.toggle('is-error', !ok && !!err);
+  if (ok) {
+    const a = ok.analysis;
+    status.textContent = t('cmp.status', { name: ok.label || 'image', layers: tn('chip.layers', a.layerCount), size: formatBytes(a.totalSizeBytes) });
+    status.title = ok.label || '';
+  } else if (err) {
+    status.textContent = err.name ? t('failed.named', { name: err.name }) : t('failed.generic');
+    status.title = err.name || '';
+  } else {
+    status.textContent = t('cmp.noimg');
+    status.title = '';
+  }
+}
+
 function compareError(message) {
   let box = $('#compare-error');
   box.innerHTML = '';
   if (!message) { box.hidden = true; return; }
-  box.appendChild(el('strong', '', 'Could not analyze that archive. '));
+  box.appendChild(el('strong', '', t('err.title')));
   box.appendChild(document.createTextNode(message));
   box.hidden = false;
 }
@@ -508,34 +529,29 @@ async function analyzeCompareSide(side, file) {
   compareError(null);
   const overlay = $('#progress-overlay');
   overlay.hidden = false;
-  setProgress(0.02, `Reading ${side === 'a' ? 'A' : 'B'} archive index…`, file.name || '');
+  setProgress(0.02, t('progress.readingSide', { side: side === 'a' ? 'A' : 'B' }), file.name || '');
   try {
     const analysis = await analyzeImage(file, {
       topLimit: 20,
       onProgress: (p) => {
-        if (p.phase === 'scan') setProgress(0.06, p.detail || 'Reading archive index…', file.name);
+        if (p.phase === 'scan') setProgress(0.06, p.detail || t('progress.reading'), file.name);
         else if (p.phase === 'layer') {
           const frac = 0.1 + 0.82 * ((p.index + (p.done ? 1 : 0)) / Math.max(1, p.total));
-          setProgress(frac, p.detail || `Layer ${p.index + 1}/${p.total}`, file.name);
-        } else if (p.phase === 'finalize') setProgress(0.95, 'Computing efficiency…', file.name);
+          setProgress(frac, p.detail || t('progress.layer', { i: p.index + 1, n: p.total }), file.name);
+        } else if (p.phase === 'finalize') setProgress(0.95, t('progress.finalize'), file.name);
       },
     });
     state.compare[side] = { analysis, label: file.name || '' };
-    const status = $(`#compare-status-${side}`);
-    status.textContent = `${file.name || 'image'} — ${analysis.layerCount} layer${analysis.layerCount === 1 ? '' : 's'} · ${formatBytes(analysis.totalSizeBytes)}`;
-    status.classList.add('is-loaded');
-    status.classList.remove('is-error');
-    status.title = file.name || '';
-    setProgress(1, 'Done', file.name);
+    state.compareErr[side] = null;
+    renderCompareStatus(side);
+    setProgress(1, t('progress.done'), file.name);
     overlay.hidden = true;
     maybeRenderCompare();
   } catch (err) {
     console.error('compare side failed', err);
     state.compare[side] = null;
-    const status = $(`#compare-status-${side}`);
-    status.textContent = file.name ? `${file.name} — failed to analyze` : 'Failed to analyze';
-    status.classList.add('is-error');
-    status.classList.remove('is-loaded');
+    state.compareErr[side] = { name: file.name || '' };
+    renderCompareStatus(side);
     overlay.hidden = true;
     compareError(err && err.message ? err.message : String(err));
     $(`#compare-results`).hidden = true;
@@ -565,12 +581,12 @@ function setDeltaClass(node, goodWhenNegative, delta) {
   node.classList.add(good ? 'delta-good' : 'delta-bad');
 }
 
-function maybeRenderCompare() {
+function maybeRenderCompare(opts) {
   const { a, b } = state.compare;
-  if (a && b) renderCompare(a.analysis, b.analysis, a.label, b.label);
+  if (a && b) renderCompare(a.analysis, b.analysis, a.label, b.label, opts);
 }
 
-function renderCompare(aAnal, bAnal, aLabel, bLabel) {
+function renderCompare(aAnal, bAnal, aLabel, bLabel, { focus = true } = {}) {
   const cmp = compareAnalyses(aAnal, bAnal);
   $('#compare-results-title').textContent = `${aLabel || 'A'} → ${bLabel || 'B'}`;
 
@@ -610,7 +626,7 @@ function renderCompare(aAnal, bAnal, aLabel, bLabel) {
     const tdA = el('td', 'num');
     const tdB = el('td', 'num');
     for (const [td, size] of [[tdA, row.beforeSize], [tdB, row.afterSize]]) {
-      if (size === 0) { td.textContent = '—'; td.classList.add('compare-path-absent'); td.title = 'absent in that image'; }
+      if (size === 0) { td.textContent = '—'; td.classList.add('compare-path-absent'); td.title = t('wasted.absent'); }
       else td.textContent = formatBytes(size);
     }
     const tdDelta = el('td', 'num', row.delta === 0 ? '0 B' : `${row.delta > 0 ? '+' : '−'}${formatBytes(Math.abs(row.delta))}`);
@@ -621,12 +637,12 @@ function renderCompare(aAnal, bAnal, aLabel, bLabel) {
   tbody.appendChild(frag);
 
   $('#compare-empty').hidden = cmp.changedPathCount !== 0;
-  const parts = [`${formatCount(cmp.changedPathCount)} path${cmp.changedPathCount === 1 ? '' : 's'} changed (${formatCount(cmp.addedPathCount)} added, ${formatCount(cmp.removedPathCount)} removed)`];
-  parts.push('final manifests only — the biggest winners are the whiteouted bytes in the size deltas above');
+  const parts = [`${tn('cmp.changed', cmp.changedPathCount, { n: formatCount(cmp.changedPathCount) })} ${t('cmp.breakdown', { added: formatCount(cmp.addedPathCount), removed: formatCount(cmp.removedPathCount) })}`];
+  parts.push(t('cmp.finalOnly'));
   $('#compare-counts').textContent = parts.join(' · ');
   $('#compare-results').hidden = false;
   const title = $('#compare-results-title');
-  if (title && typeof title.focus === 'function') title.focus({ preventScroll: true });
+  if (focus && title && typeof title.focus === 'function') title.focus({ preventScroll: true });
 }
 
 function swapCompareSides() {
@@ -697,10 +713,10 @@ function wireCopyButton(btn, textFn) {
     const ok = await copyToClipboard(textFn());
     btn.classList.toggle('is-done', ok);
     btn.classList.toggle('is-fail', !ok);
-    label.textContent = ok ? 'Copied!' : 'Ctrl+C';
+    label.textContent = ok ? t('copy.done') : t('copy.fail');
     window.setTimeout(() => {
       btn.classList.remove('is-done', 'is-fail');
-      label.textContent = 'Copy';
+      label.textContent = t('copy.label');
     }, 1600);
   });
 }
@@ -730,17 +746,17 @@ dropzone.addEventListener('drop', (e) => {
 $('#sample-btn').addEventListener('click', async () => {
   const overlay = $('#progress-overlay');
   overlay.hidden = false;
-  setProgress(0.05, 'Loading sample image…', 'bundled layerscope/sample:latest');
+  setProgress(0.05, t('progress.loadSample'), 'bundled layerscope/sample:latest');
   try {
     const res = await fetch('assets/samples/layerscope-demo.tar', { cache: 'no-cache' });
-    if (!res.ok) throw new Error(`sample archive failed to load (HTTP ${res.status})`);
+    if (!res.ok) throw new Error(t('err.sampleHttp', { status: res.status }));
     const sample = await res.blob();
     await analyze(sample, 'layerscope/sample:latest');
   } catch (err) {
     console.error(err);
     overlay.hidden = true;
     showView('landing');
-    showError(`Sample image could not be loaded: ${err && err.message ? err.message : err}`);
+    showError(t('err.sample', { msg: err && err.message ? err.message : err }));
   }
 });
 
@@ -751,17 +767,25 @@ function readSavedLang() {
   try { return localStorage.getItem(LANG_KEY); } catch { return null; }
 }
 function applyLang(lang) {
+  // Set the language first: t() reads it from <html lang>.
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dataset.lang = lang;
   const dict = STRINGS[lang];
   for (const el of $$('[data-i18n]')) {
     const v = dict[el.dataset.i18n];
     if (v !== undefined) el.innerHTML = v;
   }
-  const ctxCol = $('#top-col-context');
-  if (ctxCol) ctxCol.textContent = dict[state.topScope === 'layers' ? 'th.layer' : 'th.type'];
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.documentElement.dataset.lang = lang;
   try { localStorage.setItem(LANG_KEY, lang); } catch { /* storage may be blocked; the choice just won't persist */ }
+  // Redraw text that is built in code, keeping the user's place (selected layer, open tab).
+  if (state.analysis && !$('#analysis').hidden) {
+    const keepLayer = state.selectedLayer;
+    renderAnalysis(state.analysis, state.label);
+    selectLayer(keepLayer);
+  }
+  renderCompareStatus('a');
+  renderCompareStatus('b');
+  if (!$('#compare-results').hidden) maybeRenderCompare({ focus: false });
 }
 let currentLang = resolveLang(readSavedLang());
 applyLang(currentLang);
