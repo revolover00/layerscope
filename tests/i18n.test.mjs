@@ -38,3 +38,31 @@ test('translated HTML keeps the same tags as English (no broken markup)', () => 
   const tags = (v) => (v.match(/<\/?[a-z]+/g) || []).map((t) => t.replace('</', '<')).sort().join(',');
   for (const k of Object.keys(STRINGS.en)) assert.equal(tags(STRINGS.ar[k]), tags(STRINGS.en[k]), `tag mismatch in ${k}`);
 });
+
+import { t, tn } from '../src/i18n.js';
+
+test('t() substitutes {vars} and falls back to English, then to the key', () => {
+  assert.equal(t('progress.layer', { i: 2, n: 5 }, 'en'), 'Layer 2/5');
+  assert.equal(t('progress.layer', { i: 2, n: 5 }, 'ar'), 'الـ layer 2/5');
+  assert.equal(t('no.such.key', {}, 'en'), 'no.such.key');
+  assert.equal(t('err.sample', {}, 'en'), 'Sample image could not be loaded: {msg}');
+});
+
+test('tn() picks .one / .other by count', () => {
+  assert.equal(tn('chip.layers', 1, {}, 'en'), '1 layer');
+  assert.equal(tn('chip.layers', 4, {}, 'en'), '4 layers');
+  assert.equal(tn('chip.layers', 1, {}, 'ar'), 'layer واحد');
+  assert.equal(tn('chip.layers', 4, {}, 'ar'), '4 الـ layers');
+});
+
+test('every key used by src/app.js exists in both languages', () => {
+  const src = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const used = new Set([...src.matchAll(/\bt\(\s*'([^'`]+)'/g)].map((m) => m[1]));
+  const plural = [...src.matchAll(/\btn\(\s*'([^'`]+)'/g)].map((m) => m[1]);
+  for (const k of used) for (const lang of ['en', 'ar']) assert.ok(k in STRINGS[lang], `missing ${lang}: ${k}`);
+  for (const k of plural) for (const lang of ['en', 'ar']) {
+    assert.ok(`${k}.one` in STRINGS[lang], `missing ${lang}: ${k}.one`);
+    assert.ok(`${k}.other` in STRINGS[lang], `missing ${lang}: ${k}.other`);
+  }
+  assert.ok(used.size > 20, 'expected app.js to use t()');
+});
